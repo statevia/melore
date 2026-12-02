@@ -37,6 +37,8 @@ Melore は対象リポジトリの外で動く。対象は設定の `RepositoryP
 
 HTTP サーバーは置かない。MCP の HTTP トランスポートは将来オプション。
 
+MCP サーバーは `initialize` の応答で instructions（`MeloreServerInstructions`）を返す。Claude Code がツールを遅延読み込みにすると、エージェントにはツール名しか見えず、ツールの説明は読み込むまで届かない。instructions はシステムプロンプトに載るので、いつ `search` を使い、いつ grep に任せるかをここに書く。起動直後には、クエリ側の埋め込みを 1 回だけ空打ちする（`EmbeddingWarmupService`）。Ollama がモデルを読み込む数秒を、利用者の最初の `search` より前に払うためで、SQLite には触らない。
+
 Ollama は別プロセス（既存のローカルデーモン、既定 `http://localhost:11434`）。Melore はクライアントに徹する。
 
 ## 3. 論理レイヤー

@@ -22,6 +22,7 @@ Melore の文書で使う言葉の意味。対象リポジトリ（例: Statevia
 | `melore.json` | 対象パス・取り込み glob・Ollama 設定。example をコピーして作る。Git には載せない。 |
 | CLI | 人が使うコマンド（`melore index` など）。発行先の例は `artifacts/melore/melore.exe`。 |
 | MCP | エージェントがツールとして呼ぶ約束（Model Context Protocol）。Cursor からは子プロセスで起動する。 |
+| サーバーの instructions | MCP サーバーが `initialize` の応答で返す、使い方の短い説明。クライアントがツールを遅延読み込みにしてもシステムプロンプトに載る。Melore はいつ `search` を使い、いつ grep に任せるかを書く。 |
 | stdio | 標準入力・標準出力で MCP のメッセージをやり取りする方式。**出力（stdout）はプロトコル専用。ログは stderr。** |
 | Ollama | 手元で Embedding / チャットモデルを動かすデーモン。Melore はクライアント。 |
 
