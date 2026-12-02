@@ -20,8 +20,10 @@ builder.Services.AddSingleton(sp => sp.GetRequiredService<MeloreRuntime>().Trace
 builder.Services.AddSingleton(sp => sp.GetRequiredService<MeloreRuntime>().Explain);
 builder.Services.AddSingleton(sp => sp.GetRequiredService<MeloreRuntime>().Indexer);
 builder.Services.AddSingleton<IMeloreStore>(sp => sp.GetRequiredService<MeloreRuntime>().Store);
+builder.Services.AddSingleton(sp => sp.GetRequiredService<MeloreRuntime>().Embeddings);
+builder.Services.AddHostedService<EmbeddingWarmupService>();
 builder.Services
-    .AddMcpServer()
+    .AddMcpServer(options => options.ServerInstructions = MeloreServerInstructions.Text)
     .WithStdioServerTransport()
     .WithToolsFromAssembly(serializerOptions: McpJson.ToolOptions);
 await builder.Build().RunAsync();
