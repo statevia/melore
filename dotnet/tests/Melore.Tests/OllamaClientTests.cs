@@ -69,6 +69,23 @@ public sealed class OllamaClientTests
         Assert.Equal("embed:embed-model", client.AnalyzerVersion);
     }
 
+    /// <summary>埋め込みの要求に keep_alive を付け、呼び出しが空いてもモデルを外させない。</summary>
+    [Fact]
+    public async Task Embed_SendsKeepAlive()
+    {
+        // Arrange
+        using var ollama = new OllamaStub();
+        using var client = new OllamaEmbeddingClient(ollama.Endpoint, "embed-model");
+
+        // Act
+        await client.EmbedAsync("本文", isQuery: true, CancellationToken.None);
+
+        // Assert
+        var body = Assert.Single(ollama.EmbedRequests);
+        using var json = System.Text.Json.JsonDocument.Parse(body);
+        Assert.Equal(OllamaEmbeddingClient.KeepAlive, json.RootElement.GetProperty("keep_alive").GetString());
+    }
+
     /// <summary>埋め込みの失敗は例外にせず null を返す。</summary>
     [Fact]
     public async Task Embed_ModelFailure_ReturnsNull()

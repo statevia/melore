@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -35,6 +36,9 @@ internal sealed class OllamaStub : IDisposable
     /// <summary>接続先。</summary>
     public Uri Endpoint { get; }
 
+    /// <summary>受け取った <c>/api/embed</c> の要求本文。</summary>
+    public ConcurrentQueue<string> EmbedRequests { get; } = new();
+
     /// <inheritdoc />
     public void Dispose() => _listener.Close();
 
@@ -52,7 +56,14 @@ internal sealed class OllamaStub : IDisposable
                 return;
             }
 
-            var (status, body) = Respond(context.Request.Url!.AbsolutePath);
+            var path = context.Request.Url!.AbsolutePath;
+            if (path == "/api/embed")
+            {
+                using var reader = new StreamReader(context.Request.InputStream, Encoding.UTF8);
+                EmbedRequests.Enqueue(await reader.ReadToEndAsync());
+            }
+
+            var (status, body) = Respond(path);
             var bytes = Encoding.UTF8.GetBytes(body);
             context.Response.StatusCode = status;
             context.Response.ContentType = "application/json";

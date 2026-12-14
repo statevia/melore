@@ -5,4 +5,7 @@
   <ItemGroup>
     <PackageReference Include="OllamaSharp" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Melore.Tests" />
+  </ItemGroup>
 </Project>

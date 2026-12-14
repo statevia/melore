@@ -1,6 +1,6 @@
 using Melore.Core.Ports;
-using Microsoft.Extensions.AI;
 using OllamaSharp;
+using OllamaSharp.Models;
 
 namespace Melore.Providers.Ollama;
 
@@ -9,6 +9,14 @@ namespace Melore.Providers.Ollama;
 /// </summary>
 public sealed class OllamaEmbeddingClient : IEmbeddingClient, IDisposable
 {
+    /// <summary>
+    /// 埋め込みモデルを Ollama に載せておく時間（Ollama の <c>keep_alive</c>）。
+    /// Ollama の既定は 5 分で、MCP の呼び出しが 5 分以上空くとモデルが外れ、次の <c>search</c> が 2〜3 秒かかっていた
+    /// （2026-12-06〜12-13 の Statevia の <c>mcp_invocations</c>。2 回目以降は 0.2 秒）。
+    /// 調査の合間はおよそ 1 時間に収まると見て 60 分にする。モデルは約 0.6B で、常駐させてもメモリは 1GB 未満。
+    /// </summary>
+    internal const string KeepAlive = "60m";
+
     private const string QueryInstruction =
         "Instruct: Given a search query, retrieve relevant specification and code passages\nQuery:";
 
@@ -47,10 +55,14 @@ public sealed class OllamaEmbeddingClient : IEmbeddingClient, IDisposable
         var payload = isQuery ? QueryInstruction + text : text;
         try
         {
-            IEmbeddingGenerator<string, Embedding<float>> generator = _client;
-            var embedding = await generator.GenerateAsync(payload, cancellationToken: cancellationToken)
-                .ConfigureAwait(false);
-            return embedding.Vector.ToArray();
+            var request = new EmbedRequest
+            {
+                Model = ModelName,
+                Input = [payload],
+                KeepAlive = KeepAlive
+            };
+            var response = await _client.EmbedAsync(request, cancellationToken).ConfigureAwait(false);
+            return response.Embeddings is [var vector, ..] && vector.Length > 0 ? vector : null;
         }
         catch (Exception)
         {
